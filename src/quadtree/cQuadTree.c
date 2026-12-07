@@ -143,7 +143,7 @@ int cQuadTree_insert(cQuadTree *qt, const double *p, unsigned long id) {
   qt->count++;
   if (qt->count == qt->capacity) {
     qt->points = (double*)realloc(qt->points, 4*qt->capacity*sizeof(double));
-    qt->ids = (void**)realloc(qt->ids, 2*qt->capacity*sizeof(unsigned long));
+    qt->ids = (unsigned long*)realloc(qt->ids, 2*qt->capacity*sizeof(unsigned long));
     assert(qt->points != NULL);
     qt->capacity *= 2;
   }

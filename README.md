@@ -1,78 +1,107 @@
 # quadtree
 
-quadtree is a small and efficient Python quadtree library, written in C for speed.
+`quadtree` is a small and fast 2D quadtree library for Python 3.11+ using written in C.
 
 ## Installation
 
-Use the package manager [pip](https://pip.pypa.io/en/stable/) to install.
+Use `pip` to install directly from GitHub:
 
 ```bash
 pip install git+https://github.com/ulido/quadtree
 ```
-
 ## Usage
 
-### Efficiently insert many points and query
+### Insert many points and query
+
 ```python
+import numpy as np
 import quadtree
-import numpy
 
 # Generate a 100x2 array of random numbers in the range [0, 1).
-r = numpy.random.random(size=(100, 2))
-# New quadtree, covering the 0 <= x, y <= 1 domain.
-tree = quadtree.QuadTree([0.5, 0.5], 0.5)
+rng = np.random.default_rng(0)
+points = rng.uniform(0.0, 1.0, size=(100, 2))
 
-# Insert all random points.
-tree.insert_points(r)
+# Create a quadtree covering (0, 1] x (0, 1] (slightly padded to include 0.0).
+tree = quadtree.QuadTree((0.5, 0.5), 0.5001)
 
-# Find all neighbors within 0.1 Manhattan distance of the center point.
-neighbors = tree.query(numpy.array([0.5, 0.5]), 0.1))
+# Insert the points.
+tree.insert_points(points)
+print(len(tree))
+
+# Find all neighbors within Chebyshev distance 0.1 of (0.5, 0.5).
+neighbors = tree.query((0.5, 0.5), 0.1)
 print(neighbors)
 ```
 
-### Efficiently insert many points with ids
+### Insert many points with integer IDs
+
+If your code requires identifying points to objects, you can insert them with a tracking non-negative integer ID:
 ```python
-import quadtree
-import numpy
 from pprint import pprint
+import numpy as np
+import quadtree
 
 # Generate a 100x2 array of random numbers in the range [0, 1).
-r = numpy.random.random(size=(100, 2))
-ids = list(range(r.shape[0]))
-# New quadtree, covering the 0 <= x, y <= 1 domain.
-tree = quadtree.QuadTree([0.5, 0.5], 0.5)
+rng = np.random.default_rng(0)
+points = rng.uniform(0.0, 1.0, size=(100, 2))
+# Assign consecutive IDs
+ids = range(len(points))
 
-# Insert all random points.
-tree.insert_points_with_ids(r, ids)
+# Create a quadtree covering (0, 1] x (0, 1]
+# tree = quadtree.QuadTree((0.5, 0.5), 0.5001)
+tree.insert_points_with_ids(points, ids)
 
-# Find all neighbors with ids within 0.1 Manhattan distance of the center point.
-neighbors, n_ids = tree.query(numpy.array([0.5, 0.5]), 0.2, return_ids=True)
-# Pretty print the neighbor id - coordinate mapping
-pprint(dict(zip(n_ids, neighbors)))
+# Find all neighbors with ids within 0.1 Chebyshev distance of the center point.
+neighbors, neighbor_ids = tree.query((0.5, 0.5), 0.2, return_ids=True)
+pprint(dict(zip(neighbor_ids, neighbors)))
 ```
 
 ### Self-query the tree
+
 ```python
-import quadtree
-import numpy
 from pprint import pprint
+import numpy as np
+import quadtree
 
 # Generate a 100x2 array of random numbers in the range [0, 1).
-r = numpy.random.random(size=(10, 2))
+rng = np.random.default_rng(0)
+points = rng.uniform(0.0, 1.0, size=(10, 2))
 # New quadtree, covering the 0 <= x, y <= 1 domain.
-tree = quadtree.QuadTree([0.5, 0.5], 0.5)
+tree = quadtree.QuadTree((0.5, 0.5), 0.5001)
+tree.insert_points(points)
 
-# Insert all random points.
-tree.insert_points(r)
-
-# Find all neighbors for all points contained in the tree, within a 0.1 distance.
+# For each point in insertion order, find all other points within distance 0.1.
 neighbor_list = tree.query_self(0.1)
-# Pretty print the point - neighbors mapping
-pprint(dict(zip([tuple(p) for p in r], [[tuple(q) for q in p] for p in neighbor_list])))
+pprint(dict(zip([tuple(p) for p in points], [[tuple(q) for q in n] for n in neighbor_list])))
+```
+
+## Development
+
+Install development and/or optional testing dependencies (`scipy`):
+
+```bash
+pip install ".[dev,benchmark]"
+```
+
+Run tests, linting and type checking:
+
+```bash
+pytest -v
+ruff check src tests benchmarks
+mypy src tests benchmarks
+stubtest quadtree --allowlist stubtest-allowlist.txt
+```
+
+Run benchmarks:
+
+```bash
+python benchmarks/benchmark.py
 ```
 
 ## Contributing
+
 Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
 
 ## License
+
 [MIT](https://choosealicense.com/licenses/mit/)

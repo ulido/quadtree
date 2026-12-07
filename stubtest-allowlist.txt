@@ -1,0 +1,4 @@
+# Cython-generated internal module symbols not part of the public API
+quadtree\._quadtree\.__reduce_cython__
+quadtree\._quadtree\.__setstate_cython__
+quadtree\._quadtree\.__test__
