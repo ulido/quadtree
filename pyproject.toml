@@ -1,15 +1,62 @@
 [build-system]
-requires = ["setuptools", "wheel", "cython"]
-build-backend = "setuptools.build_meta"
+requires = ["meson-python>=0.16", "Cython>=3.0"]
+build-backend = "mesonpy"
 
-[tool.tox]
-legacy_tox_ini = """
-[tox]
-envlist = py37
+[project]
+name = "quadtree"
+version = "0.2.0"
+description = "Fast 2D quadtree implementation written in C with Cython bindings"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+  { name = "Ulrich Dobramysl", email = "ulrich.dobramysl@gmail.com" },
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: C",
+  "Programming Language :: Cython",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Scientific/Engineering",
+]
+dependencies = [
+  "numpy>=1.24",
+]
 
-[testenv]
-deps =
-    pytest
-commands =
-    pytest
-"""
+[project.urls]
+Homepage = "https://github.com/ulido/quadtree"
+Repository = "https://github.com/ulido/quadtree"
+
+[project.optional-dependencies]
+dev = [
+  "build>=1.2",
+  "mypy>=1.10",
+  "pytest>=8.0",
+  "ruff>=0.6",
+]
+benchmark = [
+  "scipy>=1.11",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests", "benchmarks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "NPY"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_configs = true

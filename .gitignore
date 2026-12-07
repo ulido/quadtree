@@ -1,0 +1,28 @@
+# Build artifacts
+build/
+dist/
+.mesonpy-*/
+*.egg-info/
+*.so
+*.pyd
+*.c
+!src/quadtree/cQuadTree.c
+
+# Virtual environments
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS / Editor
+.DS_Store
